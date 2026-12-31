@@ -2,296 +2,417 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sənin Üçün</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(circle at 50% 60%, #1a0d26 0%, #050508 75%);
-      height: 100vh;
+    html, body {
+      width: 100%;
+      height: 100dvh;
       overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      font-family: "Segoe UI", sans-serif;
+      background: #030205;
+      font-family: "Segoe UI", system-ui, sans-serif;
     }
-
     canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .sehne {
-      position: relative;
-      width: 560px;
-      height: 560px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      transform-origin: bottom center;
-    }
-
-    /* Çiçək budaqları */
-    .budaq {
-      position: absolute;
-      bottom: 45px;
-      transform-origin: bottom center;
-      animation: yelle 4.5s ease-in-out infinite alternate;
-    }
-    .budaq.orta { left: 50%; margin-left: -4px; height: 350px; z-index: 3; }
-    .budaq.sol  { left: 30%; height: 270px; z-index: 2; transform: rotate(-18deg); animation-name: yelle-sol; animation-delay: 0.4s; }
-    .budaq.sag  { left: 68%; height: 285px; z-index: 2; transform: rotate(18deg); animation-name: yelle-sag; animation-delay: 0.8s; }
-
-    .saplaq {
-      width: 9px;
+      display: block;
+      width: 100%;
       height: 100%;
-      background: linear-gradient(to top, #0f4c45, #2ec4b6 30%, #ffcad4 82%, #ffe5ec);
-      border-radius: 10px;
-      box-shadow: 0 0 16px rgba(255, 192, 203, 0.45);
-      transform-origin: bottom center;
-      animation: boyume 2s ease-out forwards;
     }
-
-    /* Dolğun, qat-qat çiçək başlığı */
-    .cicek {
-      position: absolute;
-      top: -45px;
-      left: 50%;
-      transform: translateX(-50%) scale(0);
-      width: 140px;
-      height: 120px;
-      animation: acil 1.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) 1.4s forwards;
-      filter: drop-shadow(0 0 22px rgba(255, 117, 143, 0.7));
-    }
-    .budaq.sol .cicek { animation-delay: 1.7s; width: 120px; height: 105px; top: -38px; }
-    .budaq.sag .cicek { animation-delay: 2.0s; width: 124px; height: 108px; top: -40px; }
-
-    /* Arxa ləçəklər */
-    .lecek {
-      position: absolute;
-      bottom: 50%;
-      left: 50%;
-      width: 42px;
-      height: 62px;
-      background: radial-gradient(circle at 50% 85%, #fff0f5, #ffb3c6 45%, #e63975 95%);
-      border-radius: 50% 50% 35% 35%;
-      transform-origin: bottom center;
-      box-shadow: inset 0 -6px 12px rgba(255, 255, 255, 0.6), 0 0 14px rgba(255, 143, 171, 0.6);
-      opacity: 0.95;
-    }
-    .lecek.a1 { transform: translateX(-50%) rotate(0deg); }
-    .lecek.a2 { transform: translateX(-50%) rotate(72deg); }
-    .lecek.a3 { transform: translateX(-50%) rotate(144deg); }
-    .lecek.a4 { transform: translateX(-50%) rotate(216deg); }
-    .lecek.a5 { transform: translateX(-50%) rotate(288deg); }
-
-    /* Ön qat ləçəklər (daha dolğun görünüş üçün) */
-    .lecek.on {
-      width: 34px;
-      height: 48px;
-      background: radial-gradient(circle at 50% 90%, #ffffff, #ffd6e0 50%, #ff758f 95%);
-      opacity: 0.92;
-    }
-    .lecek.o1 { transform: translateX(-50%) rotate(36deg); }
-    .lecek.o2 { transform: translateX(-50%) rotate(108deg); }
-    .lecek.o3 { transform: translateX(-50%) rotate(180deg); }
-    .lecek.o4 { transform: translateX(-50%) rotate(252deg); }
-    .lecek.o5 { transform: translateX(-50%) rotate(324deg); }
-
-    /* İşıqlı çiçək mərkəzi */
-    .merkez {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 30px;
-      height: 30px;
-      background: radial-gradient(circle, #ffffff 10%, #ffe066 55%, #ff8fab 100%);
-      border-radius: 50%;
-      box-shadow: 0 0 18px #ffe066, 0 0 32px #ff4d6d;
-      z-index: 5;
-    }
-
-    /* Gövdədəki çəhrayı yarpaqlar */
-    .yarpaq-govde {
-      position: absolute;
-      width: 54px;
-      height: 24px;
-      background: linear-gradient(120deg, #ff758f, #ffb3c6, #ffe5ec);
-      border-radius: 100% 0 100% 0;
-      opacity: 0;
-      box-shadow: 0 0 14px rgba(255, 153, 200, 0.55);
-      animation: gorun 1s ease forwards;
-    }
-    .yg1 { top: 85px; left: -46px; transform: rotate(22deg); animation-delay: 1.1s; }
-    .yg2 { top: 120px; left: 4px; transform: rotate(-118deg); animation-delay: 1.3s; }
-    .yg3 { top: 170px; left: -48px; transform: rotate(18deg); animation-delay: 1.4s; }
-    .yg4 { top: 205px; left: 4px; transform: rotate(-112deg); animation-delay: 1.5s; }
-
-    /* Aşağıdakı sıx yaşıl-firuzəyi yarpaq və bənövşəyi otlar */
-    .dib-yarpaq {
-      position: absolute;
-      bottom: 24px;
-      width: 130px;
-      height: 52px;
-      background: linear-gradient(135deg, #063936, #1b998b 60%, #80ffdb);
-      border-radius: 100% 0 100% 0;
-      transform-origin: bottom right;
-      opacity: 0.95;
-      box-shadow: 0 0 20px rgba(46, 196, 182, 0.28);
-      animation: yelle 5s ease-in-out infinite alternate;
-      z-index: 4;
-    }
-    .dy1 { left: 75px; transform: rotate(-20deg); }
-    .dy2 { left: 115px; width: 110px; transform: rotate(8deg); }
-    .dy3 { right: 75px; transform-origin: bottom left; border-radius: 0 100% 0 100%; transform: rotate(20deg); }
-    .dy4 { right: 115px; width: 105px; transform-origin: bottom left; border-radius: 0 100% 0 100%; transform: rotate(-10deg); }
-    .dy5 { left: 160px; width: 95px; height: 40px; transform: rotate(-35deg); z-index: 1; opacity: 0.8; }
-    .dy6 { right: 160px; width: 95px; height: 40px; transform-origin: bottom left; border-radius: 0 100% 0 100%; transform: rotate(35deg); z-index: 1; opacity: 0.8; }
-
-    .ot {
-      position: absolute;
-      bottom: 20px;
-      width: 7px;
-      background: linear-gradient(to top, #10002b, #9d4edd, #f72585);
-      border-radius: 50% 50% 0 0;
-      transform-origin: bottom center;
-      box-shadow: 0 0 12px rgba(157, 78, 221, 0.55);
-      z-index: 1;
-    }
-    .ot1 { left: 32px; height: 175px; transform: rotate(-22deg); }
-    .ot2 { left: 68px; height: 130px; transform: rotate(-10deg); }
-    .ot3 { right: 35px; height: 185px; transform: rotate(20deg); }
-    .ot4 { right: 72px; height: 125px; transform: rotate(10deg); }
-
     .mesaj {
       position: fixed;
-      bottom: 24px;
-      width: 100%;
+      left: 0;
+      right: 0;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      padding: 0 18px;
       text-align: center;
-      color: #ffe5ec;
-      font-size: 30px;
-      letter-spacing: 1px;
+      color: #ffe8f1;
+      font-size: clamp(20px, 4.8vw, 30px);
+      letter-spacing: 0.7px;
       opacity: 0;
-      text-shadow: 0 0 20px rgba(255, 77, 109, 0.9);
-      animation: gorun 2s ease 2.6s forwards;
-      z-index: 10;
+      transform: translateY(12px);
+      transition: opacity 2s ease, transform 2s ease;
+      text-shadow: 0 0 16px rgba(255, 138, 182, 0.75), 0 0 34px rgba(244, 162, 190, 0.45);
+      pointer-events: none;
+      z-index: 5;
     }
-
-    @keyframes boyume {
-      from { transform: scaleY(0); }
-      to   { transform: scaleY(1); }
-    }
-    @keyframes acil {
-      to { transform: translateX(-50%) scale(1); }
-    }
-    @keyframes gorun {
-      to { opacity: 1; }
-    }
-    @keyframes yelle {
-      from { transform: rotate(-2.5deg); }
-      to   { transform: rotate(2.5deg); }
-    }
-    @keyframes yelle-sol {
-      from { transform: rotate(-20deg); }
-      to   { transform: rotate(-15deg); }
-    }
-    @keyframes yelle-sag {
-      from { transform: rotate(15deg); }
-      to   { transform: rotate(20deg); }
+    .mesaj.gorun {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
-  <canvas id="fx"></canvas>
-
-  <div class="sehne">
-    <div class="ot ot1"></div>
-    <div class="ot ot2"></div>
-    <div class="ot ot3"></div>
-    <div class="ot ot4"></div>
-
-    <!-- Sol çiçək -->
-    <div class="budaq sol">
-      <div class="saplaq"></div>
-      <div class="yarpaq-govde yg1"></div>
-      <div class="yarpaq-govde yg2"></div>
-      <div class="cicek">
-        <div class="lecek a1"></div><div class="lecek a2"></div><div class="lecek a3"></div><div class="lecek a4"></div><div class="lecek a5"></div>
-        <div class="lecek on o1"></div><div class="lecek on o2"></div><div class="lecek on o3"></div><div class="lecek on o4"></div><div class="lecek on o5"></div>
-        <div class="merkez"></div>
-      </div>
-    </div>
-
-    <!-- Orta çiçək -->
-    <div class="budaq orta">
-      <div class="saplaq"></div>
-      <div class="yarpaq-govde yg1"></div>
-      <div class="yarpaq-govde yg2"></div>
-      <div class="yarpaq-govde yg3"></div>
-      <div class="yarpaq-govde yg4"></div>
-      <div class="cicek">
-        <div class="lecek a1"></div><div class="lecek a2"></div><div class="lecek a3"></div><div class="lecek a4"></div><div class="lecek a5"></div>
-        <div class="lecek on o1"></div><div class="lecek on o2"></div><div class="lecek on o3"></div><div class="lecek on o4"></div><div class="lecek on o5"></div>
-        <div class="merkez"></div>
-      </div>
-    </div>
-
-    <!-- Sağ çiçək -->
-    <div class="budaq sag">
-      <div class="saplaq"></div>
-      <div class="yarpaq-govde yg1"></div>
-      <div class="yarpaq-govde yg2"></div>
-      <div class="cicek">
-        <div class="lecek a1"></div><div class="lecek a2"></div><div class="lecek a3"></div><div class="lecek a4"></div><div class="lecek a5"></div>
-        <div class="lecek on o1"></div><div class="lecek on o2"></div><div class="lecek on o3"></div><div class="lecek on o4"></div><div class="lecek on o5"></div>
-        <div class="merkez"></div>
-      </div>
-    </div>
-
-    <!-- Dib yarpaqlar -->
-    <div class="dib-yarpaq dy1"></div>
-    <div class="dib-yarpaq dy2"></div>
-    <div class="dib-yarpaq dy3"></div>
-    <div class="dib-yarpaq dy4"></div>
-    <div class="dib-yarpaq dy5"></div>
-    <div class="dib-yarpaq dy6"></div>
-  </div>
-
-  <div class="mesaj">Sənin üçün ❤️</div>
+  <canvas id="sehne"></canvas>
+  <div class="mesaj" id="mesaj"></div>
 
   <script>
-    const canvas = document.getElementById("fx");
+    // Mesajı buradan dəyiş:
+    const MESAJ_METNI = "kicik bir hediyye";
+    document.getElementById("mesaj").textContent = MESAJ_METNI;
+
+    const canvas = document.getElementById("sehne");
     const ctx = canvas.getContext("2d");
 
-    function yenile() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    let W = 0, H = 0, DPR = 1;
+    function olcuYenile() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
-    yenile();
-    window.addEventListener("resize", yenile);
+    olcuYenile();
+    window.addEventListener("resize", olcuYenile);
 
-    const tozlar = Array.from({ length: 85 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: Math.random() * 2.2 + 0.6,
-      vx: (Math.random() - 0.5) * 0.28,
-      vy: -Math.random() * 0.5 - 0.12,
-      reng: ["#ffe066", "#ffb3c1", "#c77dff", "#80ffdb"][Math.floor(Math.random() * 4)]
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const rng = mulberry32(20261231);
+    const rnd = (a, b) => a + rng() * (b - a);
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const smooth = (e0, e1, x) => {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+
+    // Arxa plan parıltı tozları
+    const tozlar = Array.from({ length: 240 }, () => ({
+      x: rng(),
+      y: rng(),
+      r: rnd(0.4, 1.9),
+      a: rnd(0.15, 0.85),
+      f: rnd(0, Math.PI * 2),
+      s: rnd(0.0012, 0.0045),
+      pink: rng() < 0.35
     }));
 
-    const qabarciqlar = Array.from({ length: 12 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: window.innerHeight + Math.random() * 200,
-      r: 14 + Math.random() * 14,
-      vy: 0.45 + Math.random() * 0.6,
-      faza: Math.random() * Math.PI * 2
+    // Lalə buketi (arxa, orta, ön qatlar)
+    const laleler = [
+      // Arxa qat
+      { x: -115, y: -115, rot: -0.46, scale: 0.88, delay: 0.08, tone: 0.2 },
+      { x: 118,  y: -112, rot: 0.45,  scale: 0.90, delay: 0.12, tone: 0.3 },
+      { x: -64,  y: -158, rot: -0.25, scale: 0.95, delay: 0.05, tone: 0.5 },
+      { x: 68,   y: -155, rot: 0.26,  scale: 0.96, delay: 0.10, tone: 0.6 },
+      // Orta qat
+      { x: 0,    y: -182, rot: 0.0,   scale: 1.08, delay: 0.00, tone: 0.85 },
+      { x: -88,  y: -92,  rot: -0.34, scale: 1.02, delay: 0.16, tone: 0.7 },
+      { x: 92,   y: -90,  rot: 0.35,  scale: 1.03, delay: 0.18, tone: 0.65 },
+      { x: -34,  y: -124, rot: -0.14, scale: 1.05, delay: 0.10, tone: 0.9 },
+      { x: 38,   y: -120, rot: 0.15,  scale: 1.04, delay: 0.14, tone: 0.8 },
+      // Ön qat
+      { x: -48,  y: -66,  rot: -0.22, scale: 1.12, delay: 0.22, tone: 1.0 },
+      { x: 52,   y: -64,  rot: 0.23,  scale: 1.10, delay: 0.24, tone: 0.95 },
+      { x: 2,    y: -86,  rot: 0.02,  scale: 1.18, delay: 0.19, tone: 1.0 }
+    ];
+
+    // Uçuşan çəhrayı qığılcımlar və ləçəklər
+    const hisseler = Array.from({ length: 90 }, () => ({
+      x: rnd(0, 1),
+      y: rnd(0, 1),
+      r: rnd(1.5, 5.8),
+      vx: rnd(-0.0005, 0.0005),
+      vy: rnd(-0.0012, -0.00025),
+      rot: rnd(0, Math.PI * 2),
+      vrot: rnd(-0.025, 0.025),
+      phase: rnd(0, Math.PI * 2),
+      isPetal: rng() < 0.35
     }));
 
-    function urekCek(x, y, olcu) {
+    function laleBasCek(x, y, rot, scale, p, tone, sway, t) {
+      if (p <= 0) return;
       ctx.save();
       ctx.translate(x, y);
-      ctx.fillStyle = "rgba(199, 125, 255, 0.88)";
+      ctx.rotate(rot + sway);
+      const s = scale * (0.15 + 0.85 * p);
+      ctx.scale(s, s);
+      ctx.globalAlpha = clamp01(p * 1.35);
+
+      // Yumşaq çəhrayı parıltı
+      const glow = ctx.createRadialGradient(0, -28, 6, 0, -28, 72);
+      glow.addColorStop(0, "rgba(255, 145, 195, 0.35)");
+      glow.addColorStop(1, "rgba(255, 145, 195, 0)");
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.moveTo(0, olcu * 0.35);
-      ctx.bezierCurveTo(-olcu, -olcu * 0.4, -olcu * 0.5, -olcu * 1.1, 0, -olcu * 0.35
+      ctx.arc(0, -28, 72, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Arxa ləçək
+      const backGrad = ctx.createLinearGradient(0, 10, 0, -78);
+      backGrad.addColorStop(0, "#b8326a");
+      backGrad.addColorStop(0.6, "#ef78a8");
+      backGrad.addColorStop(1, "#ffc9df");
+      ctx.fillStyle = backGrad;
+      ctx.beginPath();
+      ctx.moveTo(-24, 6);
+      ctx.bezierCurveTo(-30, -48, -14, -76, 0, -84);
+      ctx.bezierCurveTo(14, -76, 30, -48, 24, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sol ləçək
+      const leftGrad = ctx.createLinearGradient(-46, 12, -8, -72);
+      leftGrad.addColorStop(0, "#9e2458");
+      leftGrad.addColorStop(0.55, "#f06da0");
+      leftGrad.addColorStop(1, "#ffd6e7");
+      ctx.fillStyle = leftGrad;
+      ctx.beginPath();
+      ctx.moveTo(-4, 14);
+      ctx.bezierCurveTo(-52, 6, -54, -54, -24, -74);
+      ctx.bezierCurveTo(-4, -56, 4, -18, -4, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sağ ləçək
+      const rightGrad = ctx.createLinearGradient(46, 12, 8, -72);
+      rightGrad.addColorStop(0, "#a8295f");
+      rightGrad.addColorStop(0.55, "#f482b0");
+      rightGrad.addColorStop(1, "#ffe0ed");
+      ctx.fillStyle = rightGrad;
+      ctx.beginPath();
+      ctx.moveTo(4, 14);
+      ctx.bezierCurveTo(52, 6, 54, -54, 24, -74);
+      ctx.bezierCurveTo(4, -56, -4, -18, 4, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ön mərkəz ləçək (dolğunluq və işıq)
+      const frontGrad = ctx.createLinearGradient(0, 18, 0, -68);
+      frontGrad.addColorStop(0, tone > 0.7 ? "#d94682" : "#c73872");
+      frontGrad.addColorStop(0.5, "#ff8fc0");
+      frontGrad.addColorStop(0.92, "#ffd9e8");
+      frontGrad.addColorStop(1, "#fff5f9");
+      ctx.fillStyle = frontGrad;
+      ctx.beginPath();
+      ctx.moveTo(-26, 12);
+      ctx.bezierCurveTo(-34, -36, -16, -64, 0, -72);
+      ctx.bezierCurveTo(16, -64, 34, -36, 26, 12);
+      ctx.quadraticCurveTo(0, 22, -26, 12);
+      ctx.closePath();
+      ctx.fill();
+
+      // İncə kənar işığı
+      ctx.strokeStyle = "rgba(255, 240, 247, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function buketCek(cx, cy, scale, stemP, bloomP, wrapP, ribbonP, sway, t) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(sway);
+      ctx.scale(scale, scale);
+
+      // Yaşıl saplaqlar və yarpaqlar
+      if (stemP > 0) {
+        ctx.save();
+        for (const l of laleler) {
+          const sp = smooth(l.delay * 0.6, l.delay * 0.6 + 0.55, stemP);
+          if (sp <= 0) continue;
+          const grad = ctx.createLinearGradient(0, 200, l.x, l.y);
+          grad.addColorStop(0, "#14452f");
+          grad.addColorStop(0.6, "#2d7a4f");
+          grad.addColorStop(1, "#57b880");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 5.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, 195);
+          const endX = l.x * sp;
+          const endY = 195 + (l.y - 195) * sp;
+          ctx.quadraticCurveTo(l.x * 0.45 * sp, 75, endX, endY);
+          ctx.stroke();
+        }
+
+        // Yan yaşıl yarpaqlar
+        const leafP = smooth(0.25, 0.85, stemP);
+        if (leafP > 0) {
+          ctx.save();
+          ctx.scale(leafP, leafP);
+          const lg = ctx.createLinearGradient(-150, 90, 150, 15);
+          lg.addColorStop(0, "#184e35");
+          lg.addColorStop(1, "#4ca973");
+          ctx.fillStyle = lg;
+
+          ctx.beginPath();
+          ctx.moveTo(-12, 135);
+          ctx.quadraticCurveTo(-120, 110, -155, 42);
+          ctx.quadraticCurveTo(-78, 60, -6, 118);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(12, 135);
+          ctx.quadraticCurveTo(120, 110, 155, 42);
+          ctx.quadraticCurveTo(78, 60, 6, 118);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Lalə başları
+      if (bloomP > 0) {
+        for (const l of laleler) {
+          const lp = smooth(l.delay, l.delay + 0.55, bloomP);
+          const lSway = Math.sin(t * 0.0015 + l.x) * 0.035;
+          laleBasCek(l.x, l.y, l.rot, l.scale, lp, l.tone, lSway, t);
+        }
+      }
+
+      // Kraft/qızılı-çəhrayı külah
+      if (wrapP > 0) {
+        ctx.save();
+        ctx.globalAlpha = wrapP;
+        const wGrad = ctx.createLinearGradient(-170, -45, 175, 225);
+        wGrad.addColorStop(0, "rgba(246, 214, 198, 0.88)");
+        wGrad.addColorStop(0.5, "rgba(208, 166, 154, 0.90)");
+        wGrad.addColorStop(1, "rgba(136, 98, 92, 0.95)");
+        ctx.fillStyle = wGrad;
+        ctx.beginPath();
+        ctx.moveTo(-168 * wrapP, -45);
+        ctx.lineTo(172 * wrapP, -40);
+        ctx.lineTo(28, 222);
+        ctx.lineTo(-24, 222);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ön qatlanan çəhrayı-kremli vərəq
+        const fGrad = ctx.createLinearGradient(-135, -20, 140, 215);
+        fGrad.addColorStop(0, "rgba(255, 232, 240, 0.72)");
+        fGrad.addColorStop(1, "rgba(195, 138, 145, 0.82)");
+        ctx.fillStyle = fGrad;
+        ctx.beginPath();
+        ctx.moveTo(-136 * wrapP, -22);
+        ctx.lineTo(142 * wrapP, -18);
+        ctx.lineTo(18, 216);
+        ctx.lineTo(-14, 216);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Çəhrayı-şaftalı lent və bant
+      if (ribbonP > 0) {
+        ctx.save();
+        ctx.translate(2, 128);
+        ctx.scale(ribbonP, ribbonP);
+        ctx.globalAlpha = clamp01(ribbonP * 1.4);
+
+        const rGrad = ctx.createLinearGradient(-56, -12, 56, 155);
+        rGrad.addColorStop(0, "#ffe0ec");
+        rGrad.addColorStop(0.45, "#f472a8");
+        rGrad.addColorStop(1, "#9d174d");
+
+        ctx.strokeStyle = rGrad;
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-6, 6);
+        ctx.bezierCurveTo(-36, 64, -56, 114, -34, 158 + Math.sin(t * 0.0023) * 6);
+        ctx.moveTo(6, 6);
+        ctx.bezierCurveTo(36, 58, 56, 108, 40, 150 + Math.cos(t * 0.0023) * 6);
+        ctx.stroke();
+
+        ctx.fillStyle = rGrad;
+        ctx.beginPath();
+        ctx.ellipse(-34, 0, 36, 15, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(34, 0, 36, 15, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fff1f6";
+        ctx.beginPath();
+        ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    const LOOP_MS = 14000;
+    const t0 = performance.now();
+    let mesajAcildi = false;
+
+    function ciz(now) {
+      const elapsed = now - t0;
+      const p = (elapsed % LOOP_MS) / LOOP_MS;
+
+      if (!mesajAcildi && elapsed > 2100) {
+        mesajAcildi = true;
+        document.getElementById("mesaj").classList.add("gorun");
+      }
+
+      // Yumşaq gecə fonu
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+      bg.addColorStop(0, "#1d0b18");
+      bg.addColorStop(0.55, "#09050b");
+      bg.addColorStop(1, "#020204");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ulduz tozları
+      for (const u of tozlar) {
+        const tw = 0.45 + 0.55 * Math.sin(now * u.s + u.f);
+        ctx.fillStyle = u.pink
+          ? `rgba(255, 182, 212, ${u.a * tw})`
+          : `rgba(255, 245, 250, ${u.a * tw * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(u.x * W, u.y * H, u.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const isPortrait = H > W;
+      const scale = isPortrait
+        ? Math.min(W / 365, H / 700) * 1.16
+        : Math.min(W / 740, H / 650) * 1.08;
+
+      const cx = W * 0.5;
+      const cy = isPortrait ? H * 0.47 : H * 0.5;
+
+      const wrapP = smooth(0.04, 0.24, p);
+      const stemP = smooth(0.12, 0.36, p);
+      const bloomP = smooth(0.24, 0.54, p);
+      const ribbonP = smooth(0.34, 0.56, p);
+      const sway = Math.sin(now * 0.0011) * 0.022;
+
+      buketCek(cx, cy, scale, stemP, bloomP, wrapP, ribbonP, sway, now);
+
+      // Uçuşan çəhrayı qığılcımlar və ləçəklər
+      for (const h of hisseler) {
+        h.x += h.vx + Math.sin(now * 0.0012 + h.phase) * 0.00035;
+        h.y += h.vy;
+        h.rot += h.vrot;
+        if (h.y < -0.06) { h.y = 1.06; h.x = rnd(0.05, 0.95); }
+
+        ctx.save();
+        ctx.translate(h.x * W, h.y * H);
+        ctx.rotate(h.rot);
+        const alpha = 0.45 + 0.55 * Math.sin(now * 0.003 + h.phase);
+        if (h.isPetal) {
+          ctx.fillStyle = `rgba(255, 165, 204, ${alpha * 0.8})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, h.r * 1.5, h.r * 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(255, 224, 238, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, h.r * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      requestAnimationFrame(ciz);
+    }
+    requestAnimationFrame(ciz);
+  </script>
+</body>
+</html>
